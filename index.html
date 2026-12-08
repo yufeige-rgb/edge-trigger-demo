@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e7edff">
+  <title>Edge Trigger · Control Studio</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhIiB4Mj0iMSIgeTI9IjEiIGdyYWRpZW50VW5pdHM9Im9iamVjdEJvdW5kaW5nQm94Ij48c3RvcCBzdG9wLWNvbG9yPSIjYjVlY2ZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjY2ZhZGZmIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CiAgPHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjYyIiBoZWlnaHQ9IjYyIiByeD0iMTgiIGZpbGw9InVybCgjYSkiLz4KICA8cGF0aCBkPSJNMzYgMHYxOSIgc3Ryb2tlPSIjN2Q2MTliIiBzdHJva2Utd2lkdGg9IjIuNSIvPgogIDxwYXRoIGQ9Im0zNiAxNyA2IDEwIDEyIDItOSA5IDIgMTItMTEtNi0xMSA2IDItMTItOS05IDEyLTJ6IiBzdHJva2U9IiNhYTdkM2IiIGZpbGw9IiNmZmRiODMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMyIvPgogIDxwYXRoIGQ9Im0xNCA5IDIgNSA1IDItNSAyLTIgNS0yLTUtNS0yIDUtMnoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPgo=" type="image/svg+xml">
+  <style>
+:root {
+  color-scheme: light;
+  font: 14px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  color: #333449;
+  --purple: #9584e8;
+  --green: #22b877;
+  --soft-line: #eeedf5;
+  --base-delay: 0s;
+  --amp-breathe: 1.05;
+  --amp-float: -3px;
+  --amp-sway: 2.6deg;
+  --spk-peak: .85;
+  --spk-scale: 1;
+  --spk-time: 2.4s;
+  --spk-gap: 1.2s;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center;
+  background:
+    radial-gradient(ellipse at 32% 12%, #f9eaf4aa, transparent 53%),
+    radial-gradient(ellipse at 76% 88%, #d7e9efbb, transparent 52%),
+    radial-gradient(#c7c3d14a .8px, transparent .9px) 0 0 / 8px 8px, #eceaf1;
+}
+button, input { font: inherit }
+button { cursor: pointer; color: inherit; border: 0 }
+button:focus-visible, input:focus-visible { outline: 3px solid #735bb7; outline-offset: 2px }
+button, label { -webkit-tap-highlight-color: transparent }
+h1, h2, p { margin: 0 }
+.defs, .sr { width: 1px; height: 1px; position: absolute; overflow: hidden; clip-path: inset(50%); pointer-events: none }
+.icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.frame {
+  width: 406px; height: min(860px, calc(100dvh - 28px)); padding: 8px; border-radius: 47px; background: #282432;
+  box-shadow: inset 0 0 0 2px #5a5662, inset 0 0 0 4px #383440, 0 24px 54px -21px #37304470, 0 4px 11px #37304424;
+}
+.screen {
+  --corner-clear: 30px;
+  position: relative; isolation: isolate; overflow: hidden; width: 100%; height: 100%; border-radius: 39px;
+  display: flex; flex-direction: column;
+  background: radial-gradient(ellipse at 5% 1%, #f7def4 0%, #f1e8fa99 28%, transparent 52%),
+    radial-gradient(ellipse at 100% 10%, #cde7ff, transparent 66%), linear-gradient(163deg,#f2ecff, #dff3fd 55%, #e0faf7);
+}
+.status { height: 24px; flex: none; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 27px 2px; color: #4a4659; font-size: 11px; line-height: 13px }
+.notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 82px; height: 16px; background: #282432; border-radius: 0 0 14px 14px }
+header { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 0 15px; flex: none; min-height: 51px }
+.back-btn { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 50%; color: #726d8b; background: #fffc; box-shadow: 0 2px 6px #75638e14 }
+.back-btn .icon { width: 21px; height: 21px; stroke-width: 2.5 }
+h1 {
+  justify-self: center; padding: 0 5px 3px; white-space: nowrap;
+  font: italic 800 32px/1.2 "Snell Roundhand", "URW Chancery L", "Book Antiqua", Georgia, serif; letter-spacing: -1.7px;
+  color: #9578d0; background: linear-gradient(105deg,#39b6d6 0%,#749de8 28%,#a782db 56%,#df7ec3 96%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.scroll { min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #b6b2cf70 transparent; padding: 4px 15px 11px }
+.notice { min-height: 32px; border-radius: 18px; border: 1px solid #fffd; background: #ffffff9e; padding: 6px 12px; display: flex; align-items: center; gap: 7px; color: #525064; font-size: 11.5px; font-weight: 550; margin-bottom: 12px }
+.notice .icon { color: #8377d1; height: 15px }
+.section-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 23px; margin-bottom: 7px }
+h2 { font-size: 17px; font-weight: 710; line-height: 1.25; letter-spacing: -.55px; color: #38354d }
+.collection { font: 650 8.5px/1.3 ui-monospace, "SFMono-Regular", Consolas, monospace; letter-spacing: 1.1px; color: #716989; display: flex; align-items: center; gap: 5px }
+.collection i { width: 5px; height: 5px; border-radius: 50%; background: #ab9bce }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px }
+.type-card {
+  --amp-breathe: 1.03; --amp-float: -1.5px; --amp-sway: 1.6deg; --spk-peak: .5; --spk-time: 3.2s;
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  min-width: 0; height: 69px; padding: 3px 1px 5px; border: 1.5px solid #fff; border-radius: 15px;
+  background: radial-gradient(ellipse at 50% 34%,hsl(var(--h) 95% 94%) 0%,transparent 68%), #ffffffed;
+  box-shadow: 0 2px 4px #63658410; color: #4c465d; font-size: 10.5px; font-weight: 650;
+}
+.type-card:nth-child(2) { --base-delay: .4s }
+.type-card:nth-child(3) { --base-delay: .8s }
+.type-card:nth-child(4) { --base-delay: 1.2s }
+.type-card:nth-child(5) { --base-delay: 1.6s }
+.type-card:nth-child(6) { --base-delay: 2s }
+.type-card:nth-child(7) { --base-delay: 2.4s }
+.type-card:nth-child(8) { --base-delay: 2.8s }
+.type-card[aria-pressed=true] { --spk-peak: .9; border-color: #33bb84; box-shadow: inset 0 0 0 .5px #33bb84, 0 2px 5px #43ac7915; color: #216a50 }
+.type-card[aria-pressed=true] .spk-a { --spk-scale: 1.15 }
+.type-card.pop { animation: et-pop .28s ease-out }
+.serial { position: absolute; top: 6px; left: 7px; font: 600 8px/1 ui-monospace, monospace; color: #878296 }
+.check { display: none; position: absolute; top: 4px; right: 4px; width: 14px; height: 14px; border-radius: 50%; background: #26ae75; color: white; place-items: center }
+.check .icon { width: 11px; height: 11px }
+[aria-pressed=true] .check { display: grid }
+.thumb { flex: 1; min-height: 0; width: 50px; display: grid; place-items: center }
+.thumb .art { width: 46px; height: 43px }
+.thumb .hang { height: 46px }
+.hint { color: #69697c; font-size: 10.5px; display: flex; align-items: center; gap: 6px; margin: 7px 2px 10px }
+.hint .icon { width: 12px; height: 12px; color: #8078ae }
+.panel { background: #fffffff0; border: 1px solid #fffe; box-shadow: 0 3px 10px #53527d0b }
+.settings { padding: 9px 13px 8px; border-radius: 20px }
+.settings .section-title { margin: 0; min-height: 29px }
+.reset { display: inline-flex; gap: 4px; align-items: center; font-size: 11px; font-weight: 650; color: #70628e; padding: 6px 7px; border-radius: 12px; background: #f3f0fa }
+.reset .icon { width: 13px; height: 13px }
+.setting-row { display: grid; align-items: center; gap: 7px; grid-template-columns: 76px 1fr 35px; min-height: 30px }
+.field { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 570 }
+.field .icon { color: #9586df; width: 15px; height: 15px }
+.position-row { grid-template-columns: 76px 1fr; min-height: 40px; margin-bottom: 3px; border-bottom: 1px solid var(--soft-line); padding-bottom: 4px }
+.positions { display: flex; background: #f5f4f9; padding: 2px; border-radius: 10px }
+.positions label { position: relative; flex: 1; text-align: center; cursor: pointer }
+.positions input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer }
+.positions span { display: block; font-size: 11px; line-height: 24px; font-weight: 600; color: #6a667a; border: 1px solid transparent; border-radius: 8px }
+.positions input:checked + span { background: #e8f9ef; color: #19754f; border-color: #88d9af }
+.positions input:focus-visible + span { outline: 2px solid #735bb7 }
+.range { appearance: none; -webkit-appearance: none; width: 100%; min-width: 0; height: 28px; margin: 0; background: transparent; cursor: pointer; --track: linear-gradient(to right,#a99bec var(--pct),#e2dfec var(--pct)); --thumb-edge: #a293df }
+.range.hue { --track: linear-gradient(to right,#ff7979,#ffc67a,#e7e85f,#6fdd82,#61cde4,#7896ef,#bb81e3,#ff7979); --thumb-edge: hsl(var(--h) 65% 58%) }
+.range::-webkit-slider-runnable-track { height: 4px; border-radius: 8px; background: var(--track) }
+.range::-moz-range-track { height: 4px; border-radius: 8px; background: var(--track) }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; margin-top: -5.5px; border: 2px solid var(--thumb-edge); background: white; border-radius: 50%; box-shadow: 0 1px 3px #57506928 }
+.range::-moz-range-thumb { box-sizing: border-box; width: 15px; height: 15px; border: 2px solid var(--thumb-edge); background: white; border-radius: 50% }
+output { text-align: right; white-space: nowrap; font-size: 10px; font-variant-numeric: tabular-nums; color: #736d83 }
+.switches { display: grid; gap: 7px; margin-top: 9px }
+.switch-card { min-height: 42px; display: flex; align-items: center; gap: 9px; padding: 6px 13px; border-radius: 15px; font-size: 12px; font-weight: 600; cursor: pointer }
+.switch-icon { display: grid; place-items: center; background: #f0edfc; color: #9281d8; width: 25px; height: 25px; border-radius: 8px }
+.switch { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 36px; height: 21px; margin: 0 0 0 auto; border: 0; border-radius: 20px; background: #c1becc; cursor: pointer }
+.switch:checked { background: #46cf86 }
+.switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 15px; height: 15px; border-radius: 50%; background: white; box-shadow: 0 1px 2px #30484130 }
+.switch:checked::after { transform: translateX(15px) }
+footer { flex: none; padding: 9px 15px max(13px,env(safe-area-inset-bottom)); border-top: 1px solid #fff9; background: linear-gradient(165deg,#e7f2fe,#e0f6f7); box-shadow: 0 -3px 12px #746e9510 }
+.ad { position: relative; display: flex; align-items: center; gap: 9px; min-height: 49px; padding: 7px 11px; background: #ffffffcf; border-radius: 15px; color: #44505f }
+.ad-logo { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: white; background: linear-gradient(135deg,#7cdec4,#61b6f7); font-size: 20px; font-weight: 750 }
+.ad-copy { min-width: 0; padding-top: 3px }
+.ad-copy small { position: absolute; right: 9px; top: 2px; color: #7a8797; font-size: 7px }
+.ad-copy strong, .ad-copy span { display: block; line-height: 1.5 }
+.ad-copy strong { font-size: 11px; font-weight: 620 }
+.ad-copy b { font-size: 8px; padding: 0 2px; border: 1px solid #acb7c3; border-radius: 3px; color: #748393 }
+.ad-copy span { color: #798897; font-size: 10.5px }
+.open-btn { width: 100%; border-radius: 24px; min-height: 42px; margin-top: 8px; background: linear-gradient(105deg,#3cd895,#09bd77); color: white; font-size: 17px; font-weight: 750; box-shadow: 0 4px 10px #26b77b2a }
+.trigger {
+  --spk-peak: .85;
+  position: absolute; z-index: 4; display: grid; place-items: center; margin: 0; padding: 0;
+  background: transparent; border-radius: 6px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+}
+.trigger::after { content: ""; position: absolute; inset: -8px }
+.trigger[data-side=top] { top: 0; left: var(--along); transform: translateX(-50%); align-items: start }
+.trigger[data-side=left] { left: 0; top: var(--along); transform: translateY(-50%); justify-items: start }
+.trigger[data-side=right] { right: 0; top: var(--along); transform: translateY(-50%); justify-items: end }
+.trigger[data-kind=bar]:not([data-side=top]) { width: max(36px,var(--width)); height: var(--height) }
+.trigger[data-kind=bar][data-side=top] { width: var(--height); height: max(36px,var(--width)) }
+.trigger[data-kind=pull] { width: 80px; height: 54px }
+.trigger[data-kind=pull][data-side=top] { width: 54px; height: 80px }
+.trigger[data-kind=float] { width: 49px; height: 49px }
+.trg-body { width: 100%; height: 100%; pointer-events: none; animation: et-pop-in .32s ease-out }
+.trigger[data-kind=bar]:not([data-side=top]) .trg-body { width: var(--width) }
+.trigger[data-kind=bar][data-side=top] .trg-body { height: var(--width) }
+.live-art { display: block; width: 100%; height: 100%; opacity: var(--alpha); filter: drop-shadow(0 1px 1px #58456640) }
+.art { width: 100%; height: 100%; display: block; overflow: visible }
+.ink { --main: hsl(var(--h) 82% 68%); --deep: hsl(var(--h) 55% 50%); --light: hsl(var(--h) 92% 85%); --inner: hsl(var(--h) 85% 78%) }
+.art * { stroke-linecap: round; stroke-linejoin: round; paint-order: stroke fill }
+.spk, .shine, .inner-ring, .blush, .float, .cat, .eyes, .ear, .hang-swing, .gloss { transform-box: fill-box; transform-origin: center }
+.spk { animation: et-spk var(--spk-time) ease-in-out infinite both; animation-delay: var(--base-delay); opacity: .25; stroke: var(--deep) }
+.spk-a { fill: white; stroke-width: .9 }
+.spk-b { fill: var(--light); stroke-width: .6; animation-delay: calc(var(--base-delay) + var(--spk-gap)) }
+.main-shape { fill: var(--main); stroke: var(--deep); stroke-width: 3.2 }
+.light-stroke { fill: none; stroke: white; stroke-width: 2.6 }
+.shine, .inner-ring, .blush, .float, .cat, .eyes, .ear, .hang-swing, .gloss { animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-delay: var(--base-delay) }
+.shine { animation-name: et-shine; animation-duration: 3s }
+.gloss { animation-name: et-gloss; animation-duration: 3.5s }
+.bar .shine { animation-duration: 3.5s }
+.type-card .bar * { animation: none }
+.type-card .bar .spk { opacity: var(--spk-peak) }
+.hang-swing { transform-origin: top center; animation-name: et-sway; animation-duration: 3.8s }
+.float { animation-name: et-float; animation-duration: 3.6s }
+.hang .float, .ball .float { animation-duration: 4.4s }
+.inner-ring { animation-name: et-shine; animation-duration: 3.4s }
+.ball .shine { animation-duration: 2.6s }
+.cat { animation-name: et-breathe; animation-duration: 3s }
+.trigger .cat { --amp-breathe: 1.04 }
+.trigger .kitten { --spk-time: 2.8s; --spk-gap: 1.4s }
+.eyes { animation-name: et-blink; animation-duration: 4.8s }
+.ear { transform-origin: center bottom; animation-name: et-twitch; animation-duration: 5.6s }
+.ear.r { animation-duration: 7.4s; animation-delay: calc(var(--base-delay) + 2.8s) }
+.blush { animation-name: et-blush; animation-duration: 6s }
+.dragging { cursor: grabbing }
+.trigger.dragging * { animation-play-state: paused }
+.trigger.dragging .spk { animation: none; opacity: .85 }
+.toast { position: absolute; z-index: 5; bottom: calc(131px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: max-content; max-width: 86%; padding: 9px 15px; border-radius: 18px; background: #3d3752; color: white; box-shadow: 0 3px 9px #30234328; font-size: 12px; text-align: center; pointer-events: none }
+.toast:empty { display: none }
+dialog { max-width: min(310px,88vw); border: 0; padding: 23px; border-radius: 20px; box-shadow: 0 10px 40px #4a405138; color: inherit }
+dialog p { padding: 9px 0; color: #68637b }
+dialog::backdrop { background: #34314844 }
+@keyframes et-spk {
+  0%, 12%, 42%, 100% { opacity: .25; transform: scale(calc(.84 * var(--spk-scale))) }
+  22%, 32% { opacity: var(--spk-peak); transform: scale(var(--spk-scale)) }
+}
+@keyframes et-breathe { 0%,100% { transform: scale(1) } 50% { transform: scale(var(--amp-breathe)) } }
+@keyframes et-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(var(--amp-float)) } }
+@keyframes et-sway { 0%,100% { transform: rotate(calc(-1 * var(--amp-sway))) } 50% { transform: rotate(var(--amp-sway)) } }
+@keyframes et-gloss { 0%,100% { filter: brightness(1) } 50% { filter: brightness(1.12) } }
+@keyframes et-shine { 0%,100% { opacity: .55 } 50% { opacity: .9 } }
+@keyframes et-blink { 0%,7%,13%,100% { transform: scaleY(1) } 9%,11% { transform: scaleY(.08) } }
+@keyframes et-twitch { 0%,92%,100% { transform: rotate(0) } 95% { transform: rotate(9deg) } 98% { transform: rotate(-5deg) } }
+@keyframes et-blush { 0%,100% { opacity: .45 } 50% { opacity: .75 } }
+@keyframes et-pop { 0% { transform: scale(.96) } 55% { transform: scale(1.035) } 100% { transform: scale(1) } }
+@keyframes et-pop-in { from { opacity: 0; transform: scale(.83) } 70% { transform: scale(1.035) } to { opacity: 1; transform: scale(1) } }
+@keyframes et-fade { from { opacity: 0 } to { opacity: 1 } }
+@media (max-width: 540px), (max-height: 440px) {
+  .frame { width: 100%; height: 100vh; height: 100dvh; border-radius: 0; padding: 0; box-shadow: none }
+  .screen { --corner-clear: 0px; border-radius: 0 }
+  .notch { display: none }
+  .status { height: max(22px,env(safe-area-inset-top)); padding-inline: 22px }
+}
+@media (min-height: 800px) {
+  header { min-height: 55px }
+  .notice { min-height: 34px }
+  .type-card { height: 79px }
+  .thumb .art { height: 47px; width: 49px }
+  .thumb .hang { height: 51px }
+  .setting-row:not(.position-row) { min-height: 37px }
+  .switch-card { min-height: 48px }
+  .switches { margin-top: 12px }
+}
+@media (max-width: 350px) {
+  .scroll, header, footer { padding-inline: 11px }
+  .setting-row { grid-template-columns: 68px 1fr 32px }
+  .position-row { grid-template-columns: 68px 1fr }
+  .ad-copy strong { font-size: 10px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important }
+  .spk { opacity: .9 !important }
+  .trg-body, .type-card.pop { animation: et-fade .18s ease-out !important }
+}
+</style>
+</head>
+<body>
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="back" viewBox="0 0 24 24"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></symbol>
+      <symbol id="bulb" viewBox="0 0 24 24"><path d="M8.5 15c0-2-3-3-3-7a6.5 6.5 0 0 1 13 0c0 4-3 5-3 7l-.5 1H9z" fill="#aaa0f9"/><path d="M10 19h4m-3 3h2m-4-14a3 3 0 0 1 3-3"/></symbol>
+      <symbol id="ico-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.5 8M3 4v6h6"/></symbol>
+      <symbol id="position" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="4"/><path d="M16 9v6"/></symbol>
+      <symbol id="color" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c2 0 3-1 2-3s0-3 2-3h1c5 0 5-7 1-10a10 10 0 0 0-6-2Z"/><path d="M8 9h.1m3-2h.1m4 1h.1m2 3h.1" stroke-width="2.8"/></symbol>
+      <symbol id="alpha" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M5 5h5v5H5zm5 5h5v5h-5zm5 5h4v4h-4z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="height" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12m-6-4V7m-3 3 3-3 3 3m-6 4 3 3 3-3"/></symbol>
+      <symbol id="width" viewBox="0 0 24 24"><path d="M3 6v12M21 6v12M7 12h10m-7-3-3 3 3 3m4-6 3 3-3 3"/></symbol>
+      <symbol id="power" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="3"/><path d="M10 2h4m-1 6-4 6h4l-2 4 5-7h-4z" fill="currentColor" stroke-width="1"/></symbol>
+      <symbol id="vibrate" viewBox="0 0 24 24"><g transform="rotate(-32 12 12)"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 8v8m15-8v8M2 10v4m20-4v4"/></g></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" stroke-width="3.3"/></symbol>
+      <symbol id="move" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20m-13-7 3-3 3 3m-6 14 3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3"/></symbol>
+    </defs>
+  </svg>
+  <div class="frame"><main class="screen" id="screen">
+    <div class="status" aria-hidden="true"><b>9:41</b><i class="notch"></i><svg viewBox="0 0 54 14" width="54" height="14" fill="currentColor"><path d="M1 12V9h2v3zm4 0V7h2v5zm4 0V5h2v7zm4 0V2h2v10zM19 5q7-7 14 0l-2 2q-5-5-10 0zm4 4q3-4 6 0l-3 3z"/><rect x="37" y="3" width="14" height="8" rx="2" fill="none" stroke="currentColor"/><rect x="39" y="5" width="10" height="4" rx="1"/><path d="M52 5h1v4h-1z"/></svg></div>
+    <header>
+      <button id="go-back" class="back-btn" aria-label="Back"><svg class="icon"><use href="#back"/></svg></button>
+      <h1>Edge Trigger</h1><span aria-hidden="true"></span>
+    </header>
+    <div class="scroll">
+      <aside class="notice"><svg class="icon"><use href="#bulb"/></svg>During setup, control panel will not open</aside>
+      <section aria-labelledby="type-label">
+        <div class="section-title"><h2 id="type-label">Type</h2><span class="collection"><i></i> STICKER COLLECTION</span></div>
+        <div class="grid" id="types" role="group" aria-labelledby="type-label"></div>
+        <p class="hint"><svg class="icon"><use href="#move"/></svg>Drag your trigger along the screen edge.</p>
+      </section>
+      <section class="settings panel" aria-labelledby="settings-label">
+        <div class="section-title"><h2 id="settings-label">Edge settings</h2><button id="reset" class="reset"><svg class="icon"><use href="#ico-reset"/></svg>Reset</button></div>
+        <div class="setting-row position-row">
+          <span id="position-label" class="field"><svg class="icon"><use href="#position"/></svg>Position</span>
+          <div class="positions" role="radiogroup" aria-labelledby="position-label">
+            <label><input type="radio" name="position" value="top"><span>Top</span></label>
+            <label><input type="radio" name="position" value="left"><span>Left</span></label>
+            <label><input type="radio" name="position" value="right"><span>Right</span></label>
+          </div>
+        </div>
+        <div id="sliders"></div>
+      </section>
+      <div class="switches">
+        <label class="switch-card panel"><span class="switch-icon"><svg class="icon"><use href="#power"/></svg></span><span>Keep Panel Active</span><input id="keep" class="switch" type="checkbox" role="switch" checked></label>
+        <label class="switch-card panel"><span class="switch-icon"><svg class="icon"><use href="#vibrate"/></svg></span><span>Vibrate on tap</span><input id="buzz" class="switch" type="checkbox" role="switch" checked></label>
+      </div>
+    </div>
+    <footer>
+      <div class="ad" lang="zh-CN">
+        <div class="ad-logo">W</div><div class="ad-copy"><small>谷歌广告</small><strong><b>AD</b> 测试广告：Widgify - DIY Phone Screen</strong><span>Widgify: Home Screen &amp; Themes</span></div>
+      </div>
+      <button id="open" class="open-btn" lang="zh-CN">打开</button>
+    </footer>
+    <button id="trigger" class="trigger" type="button" aria-describedby="drag-help"></button>
+    <span class="sr" id="drag-help">Drag along the current edge, or use the arrow keys to move.</span>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <dialog id="summary"><h2>Current setup</h2><p id="summary-text"></p><form method="dialog"><button class="open-btn">Back to editing</button></form></dialog>
+  </main></div>
+  <script>
+"use strict";
+
+const Stickers = (() => {
+  const styles = [
+    { id: "bar", name: "Bar", hue: 258, kind: "bar" },
+    { id: "pull-star", name: "Pull Star", hue: 45, kind: "pull" },
+    { id: "pull-heart", name: "Pull Heart", hue: 338, kind: "pull" },
+    { id: "pull-dot", name: "Pull Dot", hue: 180, kind: "pull" },
+    { id: "float-ball", name: "Float Ball", hue: 209, kind: "float" },
+    { id: "float-star", name: "Float Star", hue: 267, kind: "float" },
+    { id: "float-heart", name: "Float Heart", hue: 347, kind: "float" },
+    { id: "cat", name: "Cat Sticker", hue: 27, kind: "float" }
+  ];
+  const diamond = "M0-5.3Q.7-1 .9-.9L5.1 0Q1.5.6.9 1.1L0 5.3Q-.6 1.4-1.1 1L-5.1 0Q-1.5-.5-.9-1Z";
+  const star = "M29.1 9.5q2.3-4.1 4.8 0l6.3 11 12.5 2.4q4.7.7 1.5 4.3l-8.8 9.3 1.8 12.3q.7 5-3.8 3l-11.9-5.6-11.4 5.5q-4.6 2.1-3.9-2.7l1.5-12.6-8.6-9.2q-3.2-3.8 1.7-4.6l12.1-2.1Z";
+  const heart = "M31.8 53C25 48.5 7.8 36 7.8 23.8c0-13 16.9-19 24-6.8 8.8-12.2 24.7-6.4 24.7 6.4 0 11.6-15.1 24.8-22.6 29.5q-1 .7-2.1.1Z";
+  const spark = (which, x, y, scale) =>
+    `<g transform="translate(${x} ${y}) scale(${scale})"><path class="spk spk-${which}" d="${diamond}"/></g>`;
+  const pair = () => spark("a", 55, 10, 1.08) + spark("b", 8, 48, .77);
+  const svg = (cls, box, content) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" class="art ink ${cls}" ${box ? `viewBox="${box}"` : ""}>${content}</svg>`;
+  const gradient = (id, glass) => glass
+    ? `<radialGradient id="${id}" cx="30%" cy="23%" r="83%"><stop stop-color="white"/><stop offset=".26" stop-color="var(--light)"/><stop offset=".6" stop-color="var(--inner)"/><stop offset=".87" stop-color="var(--main)"/><stop offset="1" stop-color="var(--light)"/></radialGradient>`
+    : `<linearGradient id="${id}" x2=".35" y2="1"><stop stop-color="var(--light)"/><stop offset=".45" stop-color="var(--inner)"/><stop offset=".88" stop-color="var(--main)"/><stop offset="1" stop-color="var(--inner)"/></linearGradient>`;
+  function charm(type, id) {
+    if (type === "dot" || type === "ball") {
+      const r = type === "ball" ? 22 : 17;
+      return `<circle cx="32" cy="32" r="${r + 1.3}" fill="white" stroke="white" stroke-width="2.5"/>
+        <circle class="main-shape" cx="32" cy="32" r="${r}" style="fill:url(#${id})"/>
+        <circle class="inner-ring" cx="32" cy="32" r="${r - 3.2}" fill="none" stroke="var(--light)" stroke-width="1.5"/>
+        <g class="shine"><path d="M${32-r*.73} 28q2-9 10-10" class="light-stroke"/><ellipse cx="39" cy="42" rx="4" ry="1.6" fill="white"/></g>`;
+    }
+    const d = type === "star" ? star : heart;
+    return `<path d="${d}" fill="white" stroke="white" stroke-width="6.8"/>
+      <path d="${d}" class="main-shape" style="fill:url(#${id})"/>
+      <path class="shine light-stroke" d="${type === "star" ? "M17 26.4l9.1-1.7 4.5-8" : "M13.5 24.2c0-5.6 4.2-8.8 8.6-8"}"/>
+      <path d="${type === "star" ? "M35 44l7.8 3.4-.7-6.2" : "M38 43q7-4.8 11-11"}" fill="none" stroke="var(--light)" stroke-width="2"/>`;
+  }
+  function kitten(id) {
+    const ear = (right) => `<g class="ear${right ? " r" : ""}"><path d="${right
+      ? "M38 18Q44 8 51 6q4 5 4 22l-12-3Z" : "M9 29Q8 14 12 6q7 1 15 13l-4 8Z"}" fill="var(--inner)" stroke="var(--deep)" stroke-width="2.9"/>
+      <path d="${right ? "m44 19 6-9 2 13Z" : "m12 23 1.7-12 7 9Z"}" fill="#ffb5bb"/></g>`;
+    const eye = (x) => `<ellipse cx="${x}" cy="33" rx="3" ry="3.9" fill="#514055"/><circle cx="${x - .75}" cy="31.6" r="1.1" fill="white"/>`;
+    return `<g class="cat">${ear(false)}${ear(true)}
+      <path d="M7.5 34c0-13.2 10.1-20 24.3-20 15.1 0 24.3 8.9 24.3 21.3 0 11.7-10.6 18.6-24.5 18.6C17 53.9 7.5 46.5 7.5 34Z" fill="url(#${id})" stroke="var(--deep)" stroke-width="3"/>
+      <path d="m25 16.5 2.6 4.7m4-5.6.5 5.7m5.4-5.1-1.5 4.4" stroke="var(--deep)" opacity=".55" stroke-width="1.6"/>
+      <path d="M15 42q6 10 17 10t18-10q-5 2-10-1t-8-1-8 1-9 1Z" fill="var(--light)"/>
+      <g class="blush" fill="#ff899e"><ellipse cx="16.5" cy="39" rx="5" ry="2.9"/><ellipse cx="47.7" cy="39" rx="5" ry="2.9"/></g>
+      <g class="shine" fill="white"><ellipse cx="16.4" cy="38.2" rx="1.8" ry=".7"/><ellipse cx="47.5" cy="38.2" rx="1.8" ry=".7"/></g>
+      <g class="eyes">${eye(22.5)}${eye(41.5)}</g>
+      <path d="M29.4 36.3q2.4-1.5 5.1 0l-2.5 2.4Z" fill="#bd8091" stroke="#996576" stroke-width=".8"/>
+      <path d="M32 38.8q-2.4 4.5-5 .5m5-.5q2.2 4.5 5 .4" fill="none" stroke="#715060" stroke-width="1.5"/>
+      <path d="m5 34 8 1.3m-7 5.6 7.6-1.7M51 35l8-1.4m-7.5 5.4 7 1.5" fill="none" stroke="var(--deep)" stroke-width="1.5"/>
+      </g>${pair()}`;
+  }
+  function render(style, live = false, side = "top") {
+    const id = `pigment-${live ? "edge" : "tile"}-${style.id}`;
+    if (style.kind === "bar") {
+      if (!live) return svg("bar", "0 0 64 64", `<defs>${gradient(id, false)}</defs>
+        <rect x="25" y="6" width="14" height="51" rx="7" stroke="white" stroke-width="5" fill="white"/>
+        <rect x="25" y="6" width="14" height="51" rx="7" stroke="var(--deep)" stroke-width="2.4" fill="url(#${id})"/>
+        <path class="light-stroke" d="M29 24V15q0-4 3-4"/>${spark("a", 46, 14, .98)}${spark("b", 18, 45, .72)}`);
+      const top = side === "top";
+      return svg("bar", "", `<g class="gloss"><rect width="100%" height="100%" rx="5" fill="var(--main)"/>
+        <rect class="shine" x="${top ? 7 : 20}%" y="${top ? 20 : 7}%" width="${top ? 65 : 19}%" height="${top ? 19 : 65}%" rx="1.4" fill="var(--light)"/>
+        <svg x="${top ? 85 : 12}%" y="${top ? 5 : 6}%" width="${top ? 8 : 80}%" height="${top ? 80 : 9}%" viewBox="-6 -6 12 12">${spark("a",0,0,.84)}</svg>
+        <svg x="${top ? 6 : 8}%" y="${top ? 20 : 84}%" width="${top ? 7 : 78}%" height="${top ? 75 : 8}%" viewBox="-6 -6 12 12">${spark("b",0,0,.8)}</svg></g>`);
+    }
+    const shape = style.id.split("-")[1];
+    const defs = `<defs>${gradient(id, shape === "ball" || shape === "dot")}</defs>`;
+    if (style.kind === "pull") {
+      const left = live && side === "left", right = live && side === "right";
+      const angle = left ? -90 : right ? 90 : 0;
+      const orient = left ? "translate(0 56) rotate(-90)" : right ? "translate(84 0) rotate(90)" : "";
+      return svg("hang", angle ? "0 0 84 56" : "0 0 56 84", `${defs}<g transform="${orient}"><g class="hang-swing">
+        <rect width="56" height="84" fill="none"/><path d="M28 -1V56" stroke="var(--deep)" stroke-width="1.65" fill="none"/>
+        <g transform="translate(4 37) scale(.75)"><g transform="rotate(${-angle} 32 32)"><g class="float">
+        ${charm(shape, id)}${pair()}</g></g></g></g></g>`);
+    }
+    const box = live ? (side === "right" ? "-2 0 61 61" : side === "left" ? "4 0 61 61" : "1 3 61 61") : "0 0 64 64";
+    if (style.id === "cat") return svg("kitten", box, defs + kitten(id));
+    return svg(shape, box, `${defs}<g class="float">${charm(shape, id)}${pair()}</g>`);
+  }
+  return { styles, render };
+})();
+</script>
+  <script>
+"use strict";
+
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const { styles, render } = Stickers;
+  const byId = new Map(styles.map(style => [style.id, style]));
+  const sides = ["top", "left", "right"];
+  const fields = [
+    { key: "hue", label: "Color", icon: "color", min: 0, max: 359, unit: "°" },
+    { key: "alpha", label: "Alpha", icon: "alpha", min: 20, max: 100, unit: "%" },
+    { key: "height", label: "Height", icon: "height", min: 40, max: 220, unit: "px" },
+    { key: "width", label: "Width", icon: "width", min: 6, max: 24, unit: "px" }
+  ];
+  const storeKey = "control-studio.edge-trigger.v1";
+  const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+  const defaults = style => ({
+    side: style.kind === "pull" ? "top" : "right",
+    along: style.kind === "pull" ? .86 : style.kind === "bar" ? .5 : .69,
+    hue: style.hue, alpha: 100, height: 110, width: 9
+  });
+  const state = {
+    selected: "bar", keep: true, buzz: true,
+    items: Object.fromEntries(styles.map(s => [s.id, defaults(s)]))
+  };
+  const current = () => state.items[state.selected];
+  const style = () => byId.get(state.selected);
+  let memoryOnly = false;
+  let timer;
+  function toast(message) {
+    clearTimeout(timer);
+    $("toast").textContent = message;
+    timer = setTimeout(() => { $("toast").textContent = ""; }, 2400);
+  }
+  function memoryMode() {
+    memoryOnly = true;
+    toast("Storage unavailable · Changes last for this visit");
+  }
+  function restore() {
+    let raw;
+    try { raw = window.localStorage.getItem(storeKey); }
+    catch { memoryMode(); return; }
+    if (!raw) return;
+    let data;
+    try { data = JSON.parse(raw); }
+    catch { toast("Saved setup could not be read · Defaults restored"); return; }
+    if (!data || typeof data !== "object" || !byId.has(data.selected)) {
+      toast("Unrecognized setup · Defaults restored");
+      return;
+    }
+    state.selected = data.selected;
+    for (const key of ["keep", "buzz"]) {
+      if (typeof data[key] === "boolean") state[key] = data[key];
+    }
+    for (const s of styles) {
+      const saved = data.items?.[s.id], item = state.items[s.id];
+      if (!saved) continue;
+      if (sides.includes(saved.side)) item.side = saved.side;
+      if (Number.isFinite(saved.along)) item.along = clamp(saved.along, 0, 1);
+      for (const f of fields) {
+        if (Number.isFinite(saved[f.key])) item[f.key] = clamp(Math.round(saved[f.key]), f.min, f.max);
+      }
+    }
+  }
+  function save() {
+    if (!memoryOnly) {
+      try { window.localStorage.setItem(storeKey, JSON.stringify(state)); }
+      catch { memoryMode(); }
+    }
+  }
+  restore();
+  const icon = key => `<svg class="icon" aria-hidden="true"><use href="#${key}"/></svg>`;
+  const screen = $("screen"), trigger = $("trigger"), types = $("types");
+  const tiles = new Map();
+  styles.forEach((s, i) => {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "type-card";
+    tile.dataset.id = s.id;
+    tile.setAttribute("aria-label", s.name);
+    tile.innerHTML = `<span class="serial" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
+      <span class="thumb">${render(s)}</span><span>${s.name}</span><span class="check" aria-hidden="true">${icon("check")}</span>`;
+    tile.addEventListener("animationend", e => {
+      if (e.target === tile) tile.classList.remove("pop");
+    });
+    types.append(tile);
+    tiles.set(s.id, tile);
+  });
+  $("sliders").innerHTML = fields.map(f => `<div class="setting-row" id="row-${f.key}">
+    <label class="field" for="f-${f.key}">${icon(f.icon)}${f.label}</label>
+    <input class="range ${f.key}" id="f-${f.key}" type="range" min="${f.min}" max="${f.max}">
+    <output for="f-${f.key}" id="v-${f.key}"></output></div>`).join("");
+  function geometry() {
+    const rect = screen.getBoundingClientRect();
+    const top = current().side === "top";
+    const length = top ? rect.width : rect.height;
+    // At a rounded desktop corner, keep the full sticker on the flat part of the glass.
+    const corner = parseFloat(getComputedStyle(screen).getPropertyValue("--corner-clear"));
+    const pad = Math.min(length / 2, (top ? trigger.offsetWidth : trigger.offsetHeight) / 2 + corner);
+    return { top, length, pad, start: top ? rect.left : rect.top };
+  }
+  function place(g = geometry()) {
+    const pos = clamp(current().along * g.length, g.pad, g.length - g.pad);
+    trigger.style.setProperty("--along", `${pos}px`);
+    return pos;
+  }
+  function setAlong(pixels, g) {
+    current().along = clamp(pixels, g.pad, g.length - g.pad) / g.length;
+    place(g);
+  }
+  function paintField(f) {
+    const value = current()[f.key], input = $(`f-${f.key}`);
+    input.value = value;
+    input.style.setProperty("--pct", `${(value - f.min) * 100 / (f.max - f.min)}%`);
+    input.setAttribute("aria-valuetext", value + f.unit);
+    $(`v-${f.key}`).textContent = value + f.unit;
+    const property = f.key === "hue" ? "--h" : `--${f.key}`;
+    const cssValue = f.key === "alpha" ? value / 100 : f.unit === "px" ? value + "px" : value;
+    trigger.style.setProperty(property, cssValue);
+    if (f.key === "hue") {
+      tiles.get(state.selected).style.setProperty("--h", value);
+      input.style.setProperty("--h", value);
+    }
+  }
+  function show() {
+    const s = style(), item = current();
+    for (const [id, tile] of tiles) {
+      tile.setAttribute("aria-pressed", String(id === s.id));
+      tile.style.setProperty("--h", state.items[id].hue);
+    }
+    for (const radio of document.querySelectorAll("input[name=position]")) radio.checked = radio.value === item.side;
+    trigger.dataset.side = item.side;
+    trigger.dataset.kind = s.kind;
+    trigger.setAttribute("aria-label", `${s.name} trigger on ${item.side} edge`);
+    trigger.innerHTML = `<span class="trg-body"><span class="live-art">${render(s, true, item.side)}</span></span>`;
+    for (const f of fields) {
+      $(`row-${f.key}`).hidden = s.kind !== "bar" && (f.key === "height" || f.key === "width");
+      paintField(f);
+    }
+    place();
+    $("keep").checked = state.keep;
+    $("buzz").checked = state.buzz;
+  }
+  let drag = null;
+  function endDrag(commit) {
+    if (!drag) return;
+    const { id, before } = drag;
+    drag = null;
+    trigger.classList.remove("dragging");
+    if (trigger.hasPointerCapture(id)) trigger.releasePointerCapture(id);
+    if (commit) save();
+    else { current().along = before; place(); }
+  }
+  types.addEventListener("click", e => {
+    const tile = e.target.closest(".type-card");
+    if (!tile) return;
+    endDrag(false);
+    state.selected = tile.dataset.id;
+    const def = defaults(style());
+    Object.assign(current(), { side: def.side, along: def.along });
+    tile.classList.remove("pop");
+    void tile.offsetWidth;
+    tile.classList.add("pop");
+    show();
+    save();
+  });
+  document.querySelector(".positions").addEventListener("change", e => {
+    endDrag(false);
+    current().side = e.target.value;
+    show();
+    save();
+  });
+  for (const f of fields) {
+    const input = $(`f-${f.key}`);
+    input.addEventListener("input", () => {
+      current()[f.key] = input.valueAsNumber;
+      paintField(f);
+      if (f.unit === "px") place();
+    });
+    input.addEventListener("change", save);
+  }
+  $("reset").onclick = () => {
+    endDrag(false);
+    state.items[state.selected] = defaults(style());
+    show();
+    save();
+    toast(`${style().name} reset${memoryOnly ? " · This visit only" : " to defaults"}`);
+  };
+  for (const key of ["keep", "buzz"]) {
+    $(key).onchange = () => { state[key] = $(key).checked; save(); };
+  }
+  trigger.onpointerdown = e => {
+    if (drag || !e.isPrimary || e.button !== 0) return;
+    const g = geometry();
+    const startPoint = g.top ? e.clientX : e.clientY;
+    drag = { id: e.pointerId, before: current().along, offset: startPoint - g.start - place(g), startPoint, moved: false };
+    trigger.setPointerCapture(e.pointerId);
+    trigger.classList.add("dragging");
+  };
+  trigger.onpointermove = e => {
+    if (drag?.id !== e.pointerId) return;
+    const g = geometry(), point = g.top ? e.clientX : e.clientY;
+    if (Math.abs(point - drag.startPoint) > 2) drag.moved = true;
+    if (drag.moved) setAlong(point - g.start - drag.offset, g);
+  };
+  function tap() {
+    if (state.buzz && navigator.vibrate) navigator.vibrate(12);
+    toast("During setup, control panel will not open");
+  }
+  trigger.onpointerup = e => {
+    if (drag?.id !== e.pointerId) return;
+    const tapped = !drag.moved;
+    endDrag(true);
+    if (tapped) tap();
+  };
+  trigger.onlostpointercapture = trigger.onpointercancel = e => {
+    if (drag?.id === e.pointerId) endDrag(false);
+  };
+  trigger.onclick = e => { if (e.detail === 0) tap(); };
+  trigger.onkeydown = e => {
+    const g = geometry();
+    const keys = g.top ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"];
+    if (!keys.includes(e.key) && e.key !== "Home" && e.key !== "End") return;
+    e.preventDefault();
+    const step = e.shiftKey ? 24 : 8;
+    const pos = e.key === "Home" ? 0 : e.key === "End" ? g.length : place(g) + (e.key === keys[0] ? -step : step);
+    setAlong(pos, g);
+    save();
+  };
+  $("open").onclick = () => {
+    save();
+    toast(memoryOnly ? "已保存 · 仅本次打开有效" : "已保存边缘触发器设置");
+  };
+  $("go-back").onclick = () => {
+    save();
+    if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {
+      history.back();
+      return;
+    }
+    $("summary-text").textContent = `${style().name} · ${current().side} edge · ${current().alpha}% opacity. ${memoryOnly ? "Changes last for this visit." : "Settings saved on this device."}`;
+    $("summary").showModal();
+  };
+  show();
+  new ResizeObserver(() => place()).observe(screen);
+})();
+</script>
+</body>
+</html>
